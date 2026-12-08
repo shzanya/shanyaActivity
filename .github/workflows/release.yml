@@ -1,0 +1,33 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Test
+        run: cargo test --locked
+      - name: Build
+        run: cargo build --release --locked
+        env:
+          SHANYA_DISCORD_CLIENT_ID: ${{ vars.DISCORD_CLIENT_ID }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shanyaActivity
+          path: target/release/shanyaActivity.exe
+      - uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          name: shanyaActivity ${{ github.ref_name }}
+          files: target/release/shanyaActivity.exe
+          body_path: CHANGELOG.md
