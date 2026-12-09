@@ -146,7 +146,7 @@ fn paint_tile(painter: &Painter, rect: Rect, tile: &Tile, hero: bool) {
 
     let inner = rect.shrink(12.0);
     let badge_fill = if text == theme::TEXT { theme::CARD } else { Color32::from_rgb(32, 24, 34) };
-    let compact = !hero && rect.height() < 62.0;
+    let compact = !hero && rect.height() < 80.0;
     let radius = if hero { 15.0 } else { 11.0 };
     let badge = pos2(inner.left() + radius, if compact { inner.center().y } else { inner.top() + radius });
     widgets::avatar(painter, badge, radius, tile.visual.icon, tile.title, badge_fill);

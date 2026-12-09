@@ -14,7 +14,7 @@ use crate::i18n::{self, t};
 use crate::model::AppIdentity;
 use crate::tracker::{Live, SharedLive, lock};
 
-pub const REPOSITORY: &str = "https://github.com/shzanya/Win-Activity-Tracker";
+pub const REPOSITORY: &str = "https://github.com/shzanya/shanyaActivity";
 const CLIENT_ID: &str = match option_env!("SHANYA_DISCORD_CLIENT_ID") {
     Some(id) if !id.is_empty() => id,
     _ => "1579913159626457090",

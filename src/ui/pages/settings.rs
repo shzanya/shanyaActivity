@@ -233,7 +233,7 @@ fn about(ui: &mut Ui) {
         ui.label(RichText::new(format!("shanyaActivity {}", env!("CARGO_PKG_VERSION"))).font(theme::semibold(14.0)));
         widgets::hint(ui, text.privacy);
         widgets::hint(ui, text.shortcuts);
-        if widgets::link(ui, "github.com/shzanya/Win-Activity-Tracker").clicked() {
+        if widgets::link(ui, "github.com/shzanya/shanyaActivity").clicked() {
             win::shell::open(discord::REPOSITORY);
         }
     });
