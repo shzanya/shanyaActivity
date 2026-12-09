@@ -58,7 +58,7 @@ pub struct ShanyaApp {
     tracker: Tracker,
     storage: Storage,
     monitor: Option<Monitor>,
-    _tray: Option<Tray>,
+    tray: Option<Tray>,
     tray_events: Receiver<TrayEvent>,
     _presence: Option<DiscordPresence>,
     data: Dataset,
@@ -70,6 +70,7 @@ pub struct ShanyaApp {
     window_level: Option<bool>,
     hidden: bool,
     hide_frames: u8,
+    quitting: bool,
     seen_notice: Option<String>,
     toast: Option<(String, Instant)>,
 }
@@ -103,10 +104,11 @@ impl ShanyaApp {
             _presence: DiscordPresence::spawn(tracker.shared(), storage.root().join("detectable.json")),
             hidden: launch.minimized && tray.is_some(),
             hide_frames: if launch.minimized && tray.is_some() { HIDE_FRAMES } else { 0 },
+            quitting: false,
             tracker,
             storage,
             monitor: None,
-            _tray: tray,
+            tray,
             tray_events,
             data: Dataset::default(),
             visuals: AppVisuals::default(),
@@ -146,6 +148,19 @@ impl ShanyaApp {
         self.view.show_all = false;
     }
 
+    fn hide_to_tray(&mut self, ctx: &egui::Context) {
+        self.hidden = true;
+        ctx.send_viewport_cmd(ViewportCommand::Visible(false));
+    }
+
+    fn handle_close_request(&mut self, ctx: &egui::Context) {
+        let requested = ctx.input(|i| i.viewport().close_requested());
+        if requested && !self.quitting && self.tray.is_some() {
+            ctx.send_viewport_cmd(ViewportCommand::CancelClose);
+            self.hide_to_tray(ctx);
+        }
+    }
+
     fn handle_tray(&mut self, ctx: &egui::Context) {
         while let Ok(event) = self.tray_events.try_recv() {
             match event {
@@ -158,7 +173,10 @@ impl ShanyaApp {
                     self.switch_mode(Mode::Monitor);
                     self.show_window(ctx);
                 }
-                TrayEvent::Quit => ctx.send_viewport_cmd(ViewportCommand::Close),
+                TrayEvent::Quit => {
+                    self.quitting = true;
+                    ctx.send_viewport_cmd(ViewportCommand::Close);
+                }
             }
         }
     }
@@ -317,6 +335,7 @@ impl ShanyaApp {
 impl eframe::App for ShanyaApp {
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.handle_tray(ctx);
+        self.handle_close_request(ctx);
         self.sync_monitor(ctx);
     }
 
